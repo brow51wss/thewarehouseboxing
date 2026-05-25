@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import ModalTrigger from './ModalTrigger'
 
 const NAV_ITEMS = [
@@ -11,17 +11,27 @@ const NAV_ITEMS = [
   { href: '#contact',  label: 'Contact',  ids: ['contact', 'testimonials', 'trial'] },
 ]
 
-const ALL_SECTION_IDS = ['top', 'about', 'programs', 'why', 'why-us', 'schedule', 'trial', 'testimonials', 'contact']
+const ALL_SECTION_IDS = ['top', 'why', 'programs', 'about', 'why-us', 'schedule', 'trial', 'testimonials', 'contact']
 
 export default function Nav() {
-  const [scrolled, setScrolled]         = useState(false)
-  const [menuOpen, setMenuOpen]         = useState(false)
+  const [scrolled, setScrolled]           = useState(false)
+  const [menuOpen, setMenuOpen]           = useState(false)
   const [activeSection, setActiveSection] = useState('')
+  const lockedRef  = useRef(false)
+  const timerRef   = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  function handleNavClick(primaryId: string) {
+    setActiveSection(primaryId)
+    lockedRef.current = true
+    if (timerRef.current) clearTimeout(timerRef.current)
+    timerRef.current = setTimeout(() => { lockedRef.current = false }, 900)
+  }
 
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY
       setScrolled(y > 30)
+      if (lockedRef.current) return
 
       let current = ''
       for (const id of ALL_SECTION_IDS) {
@@ -52,6 +62,7 @@ export default function Nav() {
                 key={item.href}
                 href={item.href}
                 className={item.ids.includes(activeSection) ? 'active' : ''}
+                onClick={() => handleNavClick(item.ids[0])}
               >
                 {item.label}
               </a>
@@ -74,7 +85,11 @@ export default function Nav() {
         </div>
         <nav>
           {NAV_ITEMS.map((item) => (
-            <a key={item.href} href={item.href} onClick={closeMenu}>
+            <a
+              key={item.href}
+              href={item.href}
+              onClick={() => { handleNavClick(item.ids[0]); closeMenu() }}
+            >
               {item.label}
             </a>
           ))}
