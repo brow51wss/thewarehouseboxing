@@ -1,5 +1,4 @@
 import Image from 'next/image'
-import PhotoPlaceholder from './PhotoPlaceholder'
 
 const programs = [
   {
@@ -45,16 +44,12 @@ export default function Programs() {
         <div className="programs-grid">
           {programs.map((p) => (
             <div className="program" key={p.num}>
-              {'image' in p ? (
-                <Image
-                  src={p.image}
-                  alt={p.title}
-                  fill
-                  style={{ objectFit: 'cover', objectPosition: 'center' }}
-                />
-              ) : (
-                <PhotoPlaceholder label={p.label} corners={['tl', 'br']} />
-              )}
+              <Image
+                src={p.image}
+                alt={p.title}
+                fill
+                style={{ objectFit: 'cover', objectPosition: 'center' }}
+              />
               <div className="gradient" />
               <div className="body">
                 <div className="num">{p.num}</div>
